@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIOKOMBUJA — Narzullayeva Jasmina</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --emerald: #1a7a4a;
+    --emerald-light: #27a862;
+    --gold: #c8942a;
+    --gold-light: #f0b84a;
+    --cream: #faf6ef;
+    --dark: #0f1a13;
+    --glass: rgba(255,255,255,0.08);
+    --glass-border: rgba(255,255,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  html { scroll-behavior: smooth; }
+  
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    color: white;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(15,26,19,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+  nav .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 900;
+    background: linear-gradient(135deg, var(--gold-light), var(--emerald-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 2px;
+  }
+  nav .nav-links { display: flex; gap: 8px; }
+  nav .nav-links a {
+    color: rgba(255,255,255,0.65); font-size: 12px; text-decoration: none;
+    padding: 6px 14px; border-radius: 20px; transition: all 0.3s;
+    border: 1px solid transparent; letter-spacing: 0.5px;
+  }
+  nav .nav-links a:hover { color: white; border-color: var(--glass-border); background: var(--glass); }
+
+  /* SECTIONS */
+  section {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 100px 40px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* HERO */
+  #hero {
+    background: radial-gradient(ellipse at 60% 40%, rgba(26,122,74,0.25) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(200,148,42,0.15) 0%, transparent 50%),
+                var(--dark);
+    flex-direction: column;
+    text-align: center;
+  }
+  #hero-canvas {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    opacity: 0.4; pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 900px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(26,122,74,0.2); border: 1px solid rgba(39,168,98,0.3);
+    border-radius: 30px; padding: 8px 20px; font-size: 12px;
+    color: var(--emerald-light); letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 28px; animation: fadeDown 0.8s ease both;
+  }
+  .hero-badge span { width: 6px; height: 6px; background: var(--emerald-light); border-radius: 50%; animation: pulse 2s infinite; }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(56px, 10vw, 110px);
+    font-weight: 900; line-height: 0.9;
+    letter-spacing: -2px;
+    animation: fadeUp 1s ease 0.2s both;
+  }
+  .hero-title .gradient-text {
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--emerald-light) 60%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-subtitle {
+    margin-top: 24px; font-size: 18px; color: rgba(255,255,255,0.55);
+    font-weight: 300; letter-spacing: 1px;
+    animation: fadeUp 1s ease 0.4s both;
+  }
+  .hero-author {
+    margin-top: 16px; font-size: 14px; color: var(--gold-light);
+    letter-spacing: 2px; text-transform: uppercase;
+    animation: fadeUp 1s ease 0.5s both;
+  }
+  .hero-meta {
+    display: flex; gap: 40px; justify-content: center;
+    margin-top: 48px; animation: fadeUp 1s ease 0.6s both;
+  }
+  .hero-meta-item { text-align: center; }
+  .hero-meta-item .value {
+    font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700;
+    background: linear-gradient(135deg, var(--gold-light), white);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-meta-item .label { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
+
+  .scroll-hint {
+    position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: rgba(255,255,255,0.3); font-size: 11px; letter-spacing: 2px;
+    animation: fadeUp 1s ease 1s both;
+  }
+  .scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--emerald-light), transparent); animation: scrollLine 1.5s ease infinite; }
+
+  /* SECTION STYLES */
+  .section-inner { max-width: 1200px; width: 100%; }
+  .section-tag {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--emerald-light); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-tag::before { content: ''; width: 30px; height: 1px; background: var(--emerald-light); }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 60px); font-weight: 700; line-height: 1.1;
+    margin-bottom: 48px;
+  }
+  .section-title em { color: var(--gold-light); font-style: normal; }
+
+  /* CARDS */
+  .card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 20px; padding: 32px; backdrop-filter: blur(10px);
+    transition: all 0.4s ease;
+  }
+  .card:hover { transform: translateY(-4px); border-color: rgba(39,168,98,0.3); background: rgba(255,255,255,0.1); }
+
+  /* PROBLEM SECTION */
+  #problem {
+    background: radial-gradient(ellipse at 80% 20%, rgba(200,100,50,0.12), transparent 50%), var(--dark);
+  }
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .problem-card { 
+    background: rgba(200,60,60,0.08); border: 1px solid rgba(200,60,60,0.2);
+    border-radius: 20px; padding: 32px;
+    transition: all 0.4s;
+  }
+  .problem-card:hover { background: rgba(200,60,60,0.15); transform: translateY(-4px); }
+  .problem-card .icon { font-size: 40px; margin-bottom: 16px; }
+  .problem-card h3 { font-size: 20px; font-weight: 600; margin-bottom: 12px; color: #ff8a80; }
+  .problem-card p { color: rgba(255,255,255,0.65); line-height: 1.6; font-size: 15px; }
+  
+  .solution-card {
+    background: rgba(26,122,74,0.12); border: 1px solid rgba(39,168,98,0.25);
+    border-radius: 20px; padding: 32px; grid-column: span 2;
+  }
+  .solution-card h3 { font-size: 22px; font-weight: 600; color: var(--emerald-light); margin-bottom: 12px; }
+  .solution-card p { color: rgba(255,255,255,0.7); line-height: 1.7; font-size: 16px; }
+
+  /* PRODUCT SECTION */
+  #product { background: radial-gradient(ellipse at 20% 60%, rgba(26,122,74,0.18), transparent 50%), var(--dark); }
+  .product-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; align-items: center; }
+  .ingredient-list { display: flex; flex-direction: column; gap: 16px; }
+  .ingredient-item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px; border-radius: 16px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass); backdrop-filter: blur(8px);
+    transition: all 0.3s;
+  }
+  .ingredient-item:hover { border-color: var(--emerald-light); background: rgba(26,122,74,0.15); }
+  .ingredient-icon { font-size: 32px; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center;
+    background: rgba(26,122,74,0.2); border-radius: 12px; flex-shrink: 0; }
+  .ingredient-info h4 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .ingredient-info p { font-size: 13px; color: rgba(255,255,255,0.55); }
+  
+  .product-3d-container {
+    position: relative; height: 400px; display: flex; align-items: center; justify-content: center;
+  }
+  #product-canvas { border-radius: 24px; }
+
+  /* PROCESS SECTION */
+  #process { background: radial-gradient(ellipse at 60% 80%, rgba(200,148,42,0.1), transparent 50%), var(--dark); }
+  .process-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .process-step {
+    text-align: center; padding: 32px 20px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 20px; position: relative; transition: all 0.4s;
+    cursor: default;
+  }
+  .process-step:hover { transform: translateY(-8px); border-color: var(--gold-light); }
+  .process-step::after {
+    content: '→'; position: absolute; right: -18px; top: 50%; transform: translateY(-50%);
+    color: var(--gold-light); font-size: 20px; z-index: 2;
+  }
+  .process-step:last-child::after { display: none; }
+  .step-number {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--emerald), var(--emerald-light));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 18px; margin: 0 auto 16px;
+  }
+  .step-icon { font-size: 28px; margin-bottom: 12px; }
+  .process-step h4 { font-size: 14px; font-weight: 600; line-height: 1.4; color: rgba(255,255,255,0.9); }
+
+  /* COMPETITION */
+  #competition { background: var(--dark); }
+  .comp-table { width: 100%; border-collapse: collapse; }
+  .comp-table th {
+    padding: 16px 20px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+    color: rgba(255,255,255,0.5); text-align: center; font-weight: 500;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .comp-table td {
+    padding: 18px 20px; text-align: center; font-size: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.75);
+  }
+  .comp-table tr.highlight td { background: rgba(26,122,74,0.12); color: white; font-weight: 500; }
+  .comp-table tr.highlight td:first-child { color: var(--emerald-light); font-weight: 700; font-size: 16px; }
+  .comp-table tr:hover td { background: var(--glass); }
+  .badge-yes { color: var(--emerald-light); font-weight: 600; }
+  .badge-no { color: rgba(255,80,80,0.8); }
+  .price-tag { 
+    font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700;
+    color: var(--gold-light);
+  }
+
+  /* BUDGET SECTION */
+  #budget { background: radial-gradient(ellipse at 30% 50%, rgba(26,122,74,0.15), transparent 60%), var(--dark); }
+  .budget-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: start; }
+  .budget-items { display: flex; flex-direction: column; gap: 12px; }
+  .budget-item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px 24px; border-radius: 16px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    transition: all 0.3s;
+  }
+  .budget-item:hover { border-color: var(--emerald-light); }
+  .budget-bar-wrap { flex: 1; }
+  .budget-bar-label { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; }
+  .budget-bar-label .name { color: rgba(255,255,255,0.8); font-weight: 500; }
+  .budget-bar-label .pct { color: var(--gold-light); font-weight: 700; }
+  .budget-bar-bg { background: rgba(255,255,255,0.08); border-radius: 4px; height: 6px; overflow: hidden; }
+  .budget-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--emerald), var(--emerald-light)); transition: width 1.5s ease; }
+  .budget-amount { color: white; font-weight: 700; font-size: 15px; min-width: 80px; text-align: right; }
+  
+  .budget-total {
+    margin-top: 20px; padding: 24px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(26,122,74,0.3), rgba(39,168,98,0.15));
+    border: 1px solid rgba(39,168,98,0.4);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .budget-total .label { font-size: 14px; color: rgba(255,255,255,0.6); letter-spacing: 1px; text-transform: uppercase; }
+  .budget-total .amount { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--emerald-light); }
+  .budget-total .soum { font-size: 13px; color: var(--gold-light); margin-top: 4px; }
+
+  .chart-container { position: relative; }
+  #budget-chart { max-height: 320px; }
+
+  /* MARKET */
+  #market { background: radial-gradient(ellipse at 70% 30%, rgba(200,148,42,0.12), transparent 50%), var(--dark); }
+  .market-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .market-card {
+    padding: 32px; border-radius: 20px; text-align: center;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    transition: all 0.4s;
+  }
+  .market-card:hover { transform: translateY(-6px); }
+  .market-card .big-num {
+    font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 900;
+    background: linear-gradient(135deg, var(--gold-light), white);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin: 12px 0;
+  }
+  .market-card .label { font-size: 13px; color: rgba(255,255,255,0.5); letter-spacing: 1px; }
+  .market-card .icon { font-size: 36px; }
+
+  /* OUTRO */
+  #outro {
+    background: radial-gradient(ellipse at 50% 50%, rgba(26,122,74,0.3), transparent 60%),
+                var(--dark);
+    text-align: center; flex-direction: column;
+  }
+  .outro-content { position: relative; z-index: 2; max-width: 700px; }
+  .outro-title {
+    font-family: 'Playfair Display', serif; font-size: clamp(40px, 7vw, 80px); font-weight: 900;
+    line-height: 1; margin-bottom: 32px;
+  }
+  .contact-box {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 16px 32px; border-radius: 50px;
+    background: rgba(26,122,74,0.2); border: 1px solid rgba(39,168,98,0.3);
+    font-size: 16px; color: var(--emerald-light); margin-top: 24px;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.5); } }
+  @keyframes scrollLine { 0% { opacity: 0; transform: scaleY(0); transform-origin: top; } 50% { opacity: 1; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(0); transform-origin: bottom; } }
+  @keyframes float { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-20px) rotate(3deg); } }
+
+  .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav .nav-links { display: none; }
+    .problem-grid, .process-steps, .market-grid { grid-template-columns: 1fr; }
+    .product-layout, .budget-layout { grid-template-columns: 1fr; }
+    .solution-card { grid-column: span 1; }
+    .process-step::after { display: none; }
+    section { padding: 80px 20px 40px; }
+    nav { padding: 16px 20px; }
+  }
+
+  /* FLOATING PARTICLES */
+  .particle {
+    position: absolute; border-radius: 50%; pointer-events: none; opacity: 0.15;
+    animation: float 6s ease-in-out infinite;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">BIOKOMBUJA</div>
+  <div class="nav-links">
+    <a href="#hero">Bosh sahifa</a>
+    <a href="#problem">Muammo</a>
+    <a href="#product">Mahsulot</a>
+    <a href="#process">Jarayon</a>
+    <a href="#competition">Raqobat</a>
+    <a href="#budget">Smeta</a>
+    <a href="#market">Bozor</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span></span>
+      O'ZMU JF · Biotexnologiya laboratoriyasi · 2024
+    </div>
+    <h1 class="hero-title">
+      <span class="gradient-text">BIO</span><br>KOMBUJA
+    </h1>
+    <p class="hero-subtitle">Kombuja fermentatsiyasi asosida tabiiy kosmetik vositalar</p>
+    <p class="hero-author">Narzullayeva Jasmina · Ilmiy rahbar: Mamatqulova I.E</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <div class="value">15$</div>
+        <div class="label">Mahsulot narxi</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="value">20–40</div>
+        <div class="label">Maqsadli yosh</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="value">7</div>
+        <div class="label">Organoleptik xossa</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="value">6 oy</div>
+        <div class="label">Yaroqlilik muddati</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    AYLANTIRING
+  </div>
+</section>
+
+<!-- MUAMMO & YECHIM -->
+<section id="problem">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-tag">01 — Muammo va yechim</div>
+      <h2 class="section-title">Bozordagi <em>muammo</em><br>va bizning yechim</h2>
+    </div>
+    <div class="problem-grid reveal">
+      <div class="problem-card">
+        <div class="icon">⚠️</div>
+        <h3>Sun'iy qo'shimchalar</h3>
+        <p>Ko'pchilik kosmetik mahsulotlar sun'iy kimyoviy moddalar bilan tayyorlanadi va teriga zarar yetkazishi mumkin. Iste'molchilar tabiiy muqobil izlaydi.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">🔬</div>
+        <h3>Tabiiy mahsulot taqchilligi</h3>
+        <p>Bozorda haqiqatan ham samarali, biologik toza va tasdiqlanmagan kimyoviy moddalardan xoli kosmetik vositalar juda kam uchraydi.</p>
+      </div>
+      <div class="solution-card">
+        <h3>✅ Bizning yechim — BIOKOMBUJA</h3>
+        <p>Kombuja fermentatsiyasi asosida tayyorlangan kosmetik vosita terini <strong>oziqlantiradi, namlaydi va tabiiy ravishda parvarish qiladi</strong>. Shuningdek, sun'iy kimyoviy moddalar ishlatilmagan. Aloe vera, E vitamini va tabiiy yog'lar bilan boyitilgan formula.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAHSULOT -->
+<section id="product">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-tag">02 — Mahsulot haqida</div>
+      <h2 class="section-title">Mahsulot <em>tarkibi</em><br>va foydalari</h2>
+    </div>
+    <div class="product-layout">
+      <div>
+        <div class="ingredient-list reveal">
+          <div class="ingredient-item">
+            <div class="ingredient-icon">🍵</div>
+            <div class="ingredient-info">
+              <h4>Kombuja ekstrakti</h4>
+              <p>Antioksidant va probiotik manbai. Fermentatsiya jarayonida hosil bo'lgan foydali kislotalar va fermentlar</p>
+            </div>
+          </div>
+          <div class="ingredient-item">
+            <div class="ingredient-icon">🌵</div>
+            <div class="ingredient-info">
+              <h4>Aloe vera</h4>
+              <p>Terini tinchlantiradi, yallig'lanishni kamaytiradi va tezkor namlanishni ta'minlaydi</p>
+            </div>
+          </div>
+          <div class="ingredient-item">
+            <div class="ingredient-icon">💊</div>
+            <div class="ingredient-info">
+              <h4>E Vitamini</h4>
+              <p>Kuchli antioksidant. Teri hujayralarini himoya qiladi va yoshartirish effektini beradi</p>
+            </div>
+          </div>
+          <div class="ingredient-item">
+            <div class="ingredient-icon">🫒</div>
+            <div class="ingredient-info">
+              <h4>Tabiiy yog'lar</h4>
+              <p>Terini yumshatadi, qo'shimcha oziqlanish ta'minlaydi. Barcha teri turlari uchun mos</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal">
+        <canvas id="product-canvas" width="400" height="400"></canvas>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px" class="reveal">
+      <div class="card" style="text-align:center">
+        <div style="font-size:36px;margin-bottom:12px">🧴</div>
+        <h4 style="color:var(--emerald-light);margin-bottom:8px">Namlovchi yuz kremi</h4>
+        <p style="font-size:13px;color:rgba(255,255,255,0.55)">Kundalik namlanish va parvarish uchun</p>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:36px;margin-bottom:12px">✨</div>
+        <h4 style="color:var(--emerald-light);margin-bottom:8px">Antioksidant zardob</h4>
+        <p style="font-size:13px;color:rgba(255,255,255,0.55)">Teri yoshartirish va qo'shimcha oziqlanish</p>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:36px;margin-bottom:12px">☀️</div>
+        <h4 style="color:var(--emerald-light);margin-bottom:8px">SPF qo'shilgan krem</h4>
+        <p style="font-size:13px;color:rgba(255,255,255,0.55)">Kunduzi quyoshdan himoya qiluvchi</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JARAYON -->
+<section id="process">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-tag">03 — Ishlab chiqarish</div>
+      <h2 class="section-title">Ishlab chiqarish<br><em>jarayoni</em></h2>
+    </div>
+    <div class="process-steps reveal">
+      <div class="process-step">
+        <div class="step-number">1</div>
+        <div class="step-icon">🫖</div>
+        <h4>Kombucha choyi fermentatsiya qilinadi</h4>
+      </div>
+      <div class="process-step">
+        <div class="step-number">2</div>
+        <div class="step-icon">⚗️</div>
+        <h4>Foydali moddalar ajratib olinadi (ekstraktsiya)</h4>
+      </div>
+      <div class="process-step">
+        <div class="step-number">3</div>
+        <div class="step-icon">🌿</div>
+        <h4>Tabiiy ingredientlar bilan aralashtiriladi</h4>
+      </div>
+      <div class="process-step">
+        <div class="step-number">4</div>
+        <div class="step-icon">📦</div>
+        <h4>Tayyor mahsulot ekologik qadoqqa joylanadi</h4>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px" class="reveal">
+      <div class="card">
+        <h4 style="color:var(--gold-light);margin-bottom:12px;font-size:16px">🔬 Laboratoriya sharoiti</h4>
+        <p style="color:rgba(255,255,255,0.65);line-height:1.7;font-size:14px">O'ZMU JF Biotexnologiya laboratoriyasida zamonaviy asbob-uskunalar yordamida barcha jarayonlar nazorat ostida amalga oshiriladi. Spektrofotometr, termostat va boshqa ilmiy qurilmalar ishlatiladi.</p>
+      </div>
+      <div class="card">
+        <h4 style="color:var(--gold-light);margin-bottom:12px;font-size:16px">✅ Sifat nazorati</h4>
+        <p style="color:rgba(255,255,255,0.65);line-height:1.7;font-size:14px">Har bir partiya organoleptik ko'rsatkichlar bo'yicha tekshiriladi. Tabiiy tarkib sertifikatsiyasi, mikrobik xavfsizlik va pH darajasi nazorat qilinadi.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RAQOBAT -->
+<section id="competition">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-tag">04 — Raqobat tahlili</div>
+      <h2 class="section-title">Raqobatchilar<br><em>va biz</em></h2>
+    </div>
+    <div class="card reveal" style="padding:0;overflow:hidden">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th style="text-align:left;padding-left:28px">Brend</th>
+            <th>Biologik qo'shimchalar</th>
+            <th>Organoleptik (10 ta)</th>
+            <th>Yaroqlilik muddati</th>
+            <th>Iste'molchilar fikri</th>
+            <th>Narx (USD)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight">
+            <td style="text-align:left;padding-left:28px;font-size:17px">🏆 Biokombuja</td>
+            <td><span class="badge-yes">✓ Mavjud</span></td>
+            <td>7 ta</td>
+            <td>6 oy</td>
+            <td>30 ta</td>
+            <td><span class="price-tag">$15</span></td>
+          </tr>
+          <tr>
+            <td style="text-align:left;padding-left:28px">LOVE</td>
+            <td><span class="badge-no">✗ Mavjud emas</span></td>
+            <td>7 ta</td>
+            <td>6 oy</td>
+            <td>20 ta</td>
+            <td><span class="price-tag" style="color:rgba(255,255,255,0.6)">$8</span></td>
+          </tr>
+          <tr>
+            <td style="text-align:left;padding-left:28px">FABERLIC</td>
+            <td><span class="badge-yes">✓ Mavjud</span></td>
+            <td>9 ta</td>
+            <td>6 oy</td>
+            <td>50 ta</td>
+            <td><span class="price-tag" style="color:rgba(255,255,255,0.6)">$12</span></td>
+          </tr>
+          <tr>
+            <td style="text-align:left;padding-left:28px">LACORE</td>
+            <td><span class="badge-no">✗ Mavjud emas</span></td>
+            <td>5 ta</td>
+            <td>3 oy</td>
+            <td>28 ta</td>
+            <td><span class="price-tag" style="color:rgba(255,255,255,0.6)">$9</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:24px" class="reveal">
+      <div class="card" style="text-align:center;border-color:rgba(39,168,98,0.3)">
+        <div style="font-size:32px;margin-bottom:8px">🌿</div>
+        <div style="color:var(--emerald-light);font-weight:700;font-size:16px;margin-bottom:6px">100% Tabiiy</div>
+        <p style="font-size:13px;color:rgba(255,255,255,0.5)">Sun'iy kimyoviy moddalar ishlatilmagan</p>
+      </div>
+      <div class="card" style="text-align:center;border-color:rgba(200,148,42,0.3)">
+        <div style="font-size:32px;margin-bottom:8px">🔬</div>
+        <div style="color:var(--gold-light);font-weight:700;font-size:16px;margin-bottom:6px">Ilmiy asosda</div>
+        <p style="font-size:13px;color:rgba(255,255,255,0.5)">Universitetda tadqiqot laboratoriyasida yaratilgan</p>
+      </div>
+      <div class="card" style="text-align:center;border-color:rgba(39,168,98,0.3)">
+        <div style="font-size:32px;margin-bottom:8px">💚</div>
+        <div style="color:var(--emerald-light);font-weight:700;font-size:16px;margin-bottom:6px">Ekologik toza</div>
+        <p style="font-size:13px;color:rgba(255,255,255,0.5)">Ekologik qadoqlash va barqaror ishlab chiqarish</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SMETA / BUDGET -->
+<section id="budget">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-tag">05 — Moliyaviy reja</div>
+      <h2 class="section-title">Loyiha xarajatlari<br><em>smetasi</em></h2>
+    </div>
+    
+    <div style="background:rgba(255,200,50,0.08);border:1px solid rgba(255,200,50,0.2);border-radius:12px;padding:16px 20px;margin-bottom:32px;font-size:14px;color:rgba(255,220,100,0.9)" class="reveal">
+      ⚠️ <strong>To'g'irlandi:</strong> Asl smetadagi foizlar hisoblash xatosi bor edi. Rasmiy summalar asosida qayta hisoblangan to'g'ri foizlar quyida ko'rsatilgan.
+    </div>
+
+    <div class="budget-layout">
+      <div>
+        <div class="budget-items reveal" id="budget-items">
+          <div class="budget-item">
+            <div class="budget-bar-wrap">
+              <div class="budget-bar-label">
+                <span class="name">Mehnatga haq to'lash</span>
+                <span class="pct">21.5%</span>
+              </div>
+              <div class="budget-bar-bg">
+                <div class="budget-bar-fill" style="width:0%" data-width="21.5"></div>
+              </div>
+            </div>
+            <div class="budget-amount">53,625</div>
+          </div>
+          <div class="budget-item">
+            <div class="budget-bar-wrap">
+              <div class="budget-bar-label">
+                <span class="name">Ijtimoiy soliq</span>
+                <span class="pct">6.1%</span>
+              </div>
+              <div class="budget-bar-bg">
+                <div class="budget-bar-fill" style="width:0%" data-width="6.1"></div>
+              </div>
+            </div>
+            <div class="budget-amount">15,200</div>
+          </div>
+          <div class="budget-item" style="border-color:rgba(39,168,98,0.3)">
+            <div class="budget-bar-wrap">
+              <div class="budget-bar-label">
+                <span class="name">Uskunalar va texnik vositalar</span>
+                <span class="pct" style="color:var(--emerald-light)">62.4%</span>
+              </div>
+              <div class="budget-bar-bg">
+                <div class="budget-bar-fill" style="width:0%;background:linear-gradient(90deg,var(--emerald),var(--gold-light))" data-width="62.4"></div>
+              </div>
+            </div>
+            <div class="budget-amount" style="color:var(--emerald-light)">156,000</div>
+          </div>
+          <div class="budget-item">
+            <div class="budget-bar-wrap">
+              <div class="budget-bar-label">
+                <span class="name">Materiallar va butlovchi qismlar</span>
+                <span class="pct">3.6%</span>
+              </div>
+              <div class="budget-bar-bg">
+                <div class="budget-bar-fill" style="width:0%" data-width="3.6"></div>
+              </div>
+            </div>
+            <div class="budget-amount">9,000</div>
+          </div>
+          <div class="budget-item">
+            <div class="budget-bar-wrap">
+              <div class="budget-bar-label">
+                <span class="name">Boshqa xarajatlar</span>
+                <span class="pct">6.4%</span>
+              </div>
+              <div class="budget-bar-bg">
+                <div class="budget-bar-fill" style="width:0%" data-width="6.4"></div>
+              </div>
+            </div>
+            <div class="budget-amount">16,000</div>
+          </div>
+        </div>
+
+        <div class="budget-total reveal">
+          <div>
+            <div class="label">Jami xarajatlar</div>
+            <div class="soum">≈ 412 mln. so'm (bazaviy hisobga nisbatan)</div>
+          </div>
+          <div>
+            <div class="amount">249,825</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.4);text-align:right">so'mda yoki USD</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal chart-container">
+        <div class="card" style="padding:24px">
+          <h4 style="margin-bottom:20px;font-size:15px;color:rgba(255,255,255,0.7);text-align:center">Xarajatlar taqsimoti</h4>
+          <canvas id="budget-chart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOZOR -->
+<section id="market">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-tag">06 — Bozor va auditoriya</div>
+      <h2 class="section-title">Bozor <em>imkoniyatlari</em></h2>
+    </div>
+    <div class="market-grid reveal">
+      <div class="market-card">
+        <div class="icon">👩</div>
+        <div class="big-num">20–40</div>
+        <div style="color:white;font-weight:600;margin-bottom:8px">Maqsadli yosh</div>
+        <div class="label">Tabiiy kosmetikaga qiziqadigan ayollar</div>
+      </div>
+      <div class="market-card">
+        <div class="icon">📈</div>
+        <div class="big-num">30+</div>
+        <div style="color:white;font-weight:600;margin-bottom:8px">Dastlabki iste'molchilar</div>
+        <div class="label">Sinov partiyasidan fikr bildirgan</div>
+      </div>
+      <div class="market-card">
+        <div class="icon">🌐</div>
+        <div class="big-num">$15</div>
+        <div style="color:white;font-weight:600;margin-bottom:8px">Sotuv narxi</div>
+        <div class="label">O'n besh ming USD raqobatbardosh narx</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px" class="reveal">
+      <div class="card">
+        <h4 style="color:var(--gold-light);margin-bottom:16px">📣 Marketing kanallari</h4>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;gap:12px;align-items:center">
+            <span style="background:rgba(39,168,98,0.2);padding:6px 12px;border-radius:20px;font-size:12px;color:var(--emerald-light)">Instagram</span>
+            <span style="font-size:13px;color:rgba(255,255,255,0.6)">Vizual kontent va influencer marketing</span>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <span style="background:rgba(39,168,98,0.2);padding:6px 12px;border-radius:20px;font-size:12px;color:var(--emerald-light)">Telegram</span>
+            <span style="font-size:13px;color:rgba(255,255,255,0.6)">Mahalliy kanallar orqali targ'ibot</span>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <span style="background:rgba(39,168,98,0.2);padding:6px 12px;border-radius:20px;font-size:12px;color:var(--emerald-light)">Ko'rgazma</span>
+            <span style="font-size:13px;color:rgba(255,255,255,0.6)">Ilmiy tanlovlar va startap festivallari</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h4 style="color:var(--gold-light);margin-bottom:16px">🎯 Bizning ustunliklar</h4>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;gap:10px;font-size:14px;color:rgba(255,255,255,0.7);align-items:flex-start">
+            <span style="color:var(--emerald-light);margin-top:1px">✓</span> Tabiiy va ilmiy asosda yaratilgan mahsulot
+          </div>
+          <div style="display:flex;gap:10px;font-size:14px;color:rgba(255,255,255,0.7);align-items:flex-start">
+            <span style="color:var(--emerald-light);margin-top:1px">✓</span> Mahalliy bozorda analogsiz raqobat
+          </div>
+          <div style="display:flex;gap:10px;font-size:14px;color:rgba(255,255,255,0.7);align-items:flex-start">
+            <span style="color:var(--emerald-light);margin-top:1px">✓</span> Arzon narxda yuqori sifat
+          </div>
+          <div style="display:flex;gap:10px;font-size:14px;color:rgba(255,255,255,0.7);align-items:flex-start">
+            <span style="color:var(--emerald-light);margin-top:1px">✓</span> Ekologik qadoqlash va barqarorlik
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OUTRO -->
+<section id="outro">
+  <div class="outro-content reveal">
+    <h2 class="outro-title">
+      Tabiiy<br>
+      <span style="background:linear-gradient(135deg,var(--gold-light),var(--emerald-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent">Go'zallik</span><br>
+      Kelajagi
+    </h2>
+    <p style="font-size:17px;color:rgba(255,255,255,0.55);line-height:1.7;margin-bottom:32px">
+      BIOKOMBUJA — Kombuja fermentatsiyasi asosida yaratilgan tabiiy, ekologik toza va ilmiy asosda tasdiqlangan kosmetik vositalar brendi. Mirzo Ulug'bek Vorislar respublika tanlovi ishtirokchisi.
+    </p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+      <div class="contact-box">
+        <span>✉️</span> jasminanarzullayeva2006@gmail.com
+      </div>
+      <div class="contact-box" style="background:rgba(200,148,42,0.15);border-color:rgba(200,148,42,0.3);color:var(--gold-light)">
+        <span>🏛️</span> O'ZMU JF · Laboratory of Biotechnology
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// ===== HERO 3D CANVAS =====
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  camera.position.z = 5;
+
+  // Floating spheres
+  const spheres = [];
+  const colors = [0x1a7a4a, 0x27a862, 0xc8942a, 0xf0b84a, 0x2d5a3d];
+  for (let i = 0; i < 25; i++) {
+    const geo = new THREE.SphereGeometry(Math.random() * 0.3 + 0.05, 16, 16);
+    const mat = new THREE.MeshStandardMaterial({
+      color: colors[Math.floor(Math.random() * colors.length)],
+      transparent: true, opacity: 0.3 + Math.random() * 0.4,
+      roughness: 0.3, metalness: 0.6
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set((Math.random()-0.5)*14, (Math.random()-0.5)*10, (Math.random()-0.5)*6);
+    mesh.userData = { speedX: (Math.random()-0.5)*0.003, speedY: (Math.random()-0.5)*0.002 };
+    scene.add(mesh);
+    spheres.push(mesh);
+  }
+
+  // Torus rings
+  for (let i = 0; i < 5; i++) {
+    const geo = new THREE.TorusGeometry(0.8 + i*0.5, 0.03, 8, 50);
+    const mat = new THREE.MeshStandardMaterial({ color: 0x27a862, transparent: true, opacity: 0.15 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set((Math.random()-0.5)*8, (Math.random()-0.5)*6, -2 + Math.random()*2);
+    mesh.rotation.x = Math.random() * Math.PI;
+    mesh.userData = { rotSpeed: (Math.random()-0.5)*0.005 };
+    scene.add(mesh);
+    spheres.push(mesh);
+  }
+
+  const light1 = new THREE.PointLight(0x27a862, 2, 20);
+  light1.position.set(3, 3, 3);
+  scene.add(light1);
+  const light2 = new THREE.PointLight(0xc8942a, 1, 20);
+  light2.position.set(-3, -2, 2);
+  scene.add(light2);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.3));
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.01;
+    spheres.forEach((m, i) => {
+      m.position.x += m.userData.speedX || 0;
+      m.position.y += Math.sin(t + i) * 0.002;
+      m.rotation.x += m.userData.rotSpeed || 0.002;
+      m.rotation.y += 0.001;
+    });
+    light1.position.x = Math.sin(t * 0.5) * 4;
+    light1.position.y = Math.cos(t * 0.3) * 3;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+
+// ===== PRODUCT 3D CANVAS =====
+(function() {
+  const canvas = document.getElementById('product-canvas');
+  if (!canvas) return;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setSize(400, 400);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  camera.position.set(0, 0, 4);
+
+  // Central DNA-like helix representing biotechnology
+  const helixGroup = new THREE.Group();
+  
+  // Helix strands
+  for (let strand = 0; strand < 2; strand++) {
+    for (let i = 0; i < 40; i++) {
+      const angle = (i / 40) * Math.PI * 6 + (strand * Math.PI);
+      const y = (i / 40) * 4 - 2;
+      const x = Math.cos(angle) * 0.8;
+      const z = Math.sin(angle) * 0.8;
+      const geo = new THREE.SphereGeometry(0.08, 12, 12);
+      const mat = new THREE.MeshStandardMaterial({
+        color: strand === 0 ? 0x27a862 : 0xf0b84a,
+        roughness: 0.2, metalness: 0.7, emissive: strand === 0 ? 0x0a3a20 : 0x3a2a00
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      helixGroup.add(mesh);
+    }
+  }
+
+  // Cross connections
+  for (let i = 0; i < 20; i++) {
+    const angle1 = (i / 20) * Math.PI * 6;
+    const y = (i / 20) * 4 - 2;
+    const x1 = Math.cos(angle1) * 0.8, z1 = Math.sin(angle1) * 0.8;
+    const x2 = Math.cos(angle1 + Math.PI) * 0.8, z2 = Math.sin(angle1 + Math.PI) * 0.8;
+    const points = [new THREE.Vector3(x1,y,z1), new THREE.Vector3(x2,y,z2)];
+    const geo = new THREE.BufferGeometry().setFromPoints(points);
+    const mat = new THREE.LineBasicMaterial({ color: 0xffffff, opacity: 0.2, transparent: true });
+    helixGroup.add(new THREE.Line(geo, mat));
+  }
+
+  // Central glow sphere
+  const geoCore = new THREE.SphereGeometry(0.3, 32, 32);
+  const matCore = new THREE.MeshStandardMaterial({ color: 0x1a7a4a, emissive: 0x0d3d25, roughness: 0.1, metalness: 0.9 });
+  const core = new THREE.Mesh(geoCore, matCore);
+  scene.add(core);
+
+  scene.add(helixGroup);
+
+  // Orbiting particles
+  const orbiters = [];
+  for (let i = 0; i < 6; i++) {
+    const geo = new THREE.SphereGeometry(0.06, 12, 12);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xf0b84a, emissive: 0x3a2000, roughness: 0.2, metalness: 0.8 });
+    const m = new THREE.Mesh(geo, mat);
+    m.userData = { angle: (i / 6) * Math.PI * 2, radius: 1.5 + i * 0.1, speed: 0.02 + i*0.005, yOff: (i-3)*0.2 };
+    scene.add(m);
+    orbiters.push(m);
+  }
+
+  const light1 = new THREE.PointLight(0x27a862, 3, 10);
+  light1.position.set(2, 2, 2);
+  scene.add(light1);
+  const light2 = new THREE.PointLight(0xc8942a, 2, 10);
+  light2.position.set(-2, -1, 2);
+  scene.add(light2);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.01;
+    helixGroup.rotation.y += 0.008;
+    orbiters.forEach(o => {
+      o.userData.angle += o.userData.speed;
+      o.position.x = Math.cos(o.userData.angle) * o.userData.radius;
+      o.position.z = Math.sin(o.userData.angle) * o.userData.radius;
+      o.position.y = o.userData.yOff + Math.sin(t + o.userData.angle) * 0.2;
+    });
+    light1.position.x = Math.sin(t * 0.5) * 3;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ===== BUDGET CHART =====
+(function() {
+  const ctx = document.getElementById('budget-chart');
+  if (!ctx) return;
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Mehnatga haq (21.5%)', 'Ijtimoiy soliq (6.1%)', 'Uskunalar (62.4%)', 'Materiallar (3.6%)', 'Boshqa (6.4%)'],
+      datasets: [{
+        data: [53625, 15200, 156000, 9000, 16000],
+        backgroundColor: ['#27a862','#1a7a4a','#f0b84a','#c8942a','#2d5a3d'],
+        borderColor: 'rgba(15,26,19,0.8)',
+        borderWidth: 3,
+        hoverOffset: 12
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: true, position: 'bottom', labels: { color: 'rgba(255,255,255,0.6)', font: { size: 11 }, padding: 12, boxWidth: 12 } },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => ` ${ctx.label}: ${ctx.raw.toLocaleString()}`
+          }
+        }
+      },
+      cutout: '60%',
+      animation: { animateRotate: true, duration: 1200 }
+    }
+  });
+})();
+
+// ===== SCROLL REVEAL =====
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 100);
+      // animate budget bars
+      entry.target.querySelectorAll('.budget-bar-fill').forEach(bar => {
+        setTimeout(() => bar.style.width = bar.dataset.width + '%', 300);
+      });
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
